@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kick Stream Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --kick-green: #53fc18;
+            --kick-green-dark: #3dd010;
+            --kick-green-glow: rgba(83, 252, 24, 0.6);
+            --bg-dark: #0a0a0a;
+            --bg-darker: #050505;
+            --bg-card: rgba(18, 18, 18, 0.98);
+            --bg-card-hover: rgba(25, 25, 25, 0.98);
+            --border-color: rgba(83, 252, 24, 0.2);
+            --border-hover: rgba(83, 252, 24, 0.4);
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --accent-gold: #ffd700;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+            --accent-blue: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-darker);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Setup Screen */
+        .setup-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-darker);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .setup-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .setup-container {
+            width: 500px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 24px;
+            padding: 50px;
+            text-align: center;
+            box-shadow: 0 0 100px rgba(83, 252, 24, 0.1);
+        }
+
+        .setup-logo {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .setup-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 32px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--kick-green), #7fff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .setup-subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        .setup-input-group {
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .setup-label {
+            display: block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            color: var(--kick-green);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .setup-input {
+            width: 100%;
+            padding: 16px 20px;
+            background: var(--bg-darker);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .setup-input:focus {
+            outline: none;
+            border-color: var(--kick-green);
+            box-shadow: 0 0 20px rgba(83, 252, 24, 0.2);
+        }
+
+        .setup-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .setup-hint {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .setup-hint code {
+            background: rgba(83, 252, 24, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: var(--kick-green);
+        }
+
+        .setup-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--kick-green), var(--kick-green-dark));
+            border: none;
+            border-radius: 12px;
+            color: var(--bg-dark);
+            font-family: 'Russo One', sans-serif;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .setup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(83, 252, 24, 0.3);
+        }
+
+        .setup-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .setup-security {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(83, 252, 24, 0.05);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .setup-security-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            color: var(--kick-green);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .setup-security-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Dashboard Layout */
+        .dashboard {
+            display: none;
+            height: 100vh;
+            padding: 15px;
+            gap: 15px;
+        }
+
+        .dashboard.active {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            grid-template-rows: auto 1fr auto;
+        }
+
+        /* Header */
+        .header {
+            grid-column: 1 / -1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-logo {
+            font-size: 28px;
+        }
+
+        .header-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-channel {
+            font-family: 'Russo One', sans-serif;
+            font-size: 22px;
+            color: var(--text-primary);
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--kick-green);
+            animation: statusPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 var(--kick-green-glow); }
+            50% { opacity: 0.7; box-shadow: 0 0 0 6px transparent; }
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .header-stat {
+            text-align: center;
+        }
+
+        .header-stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .header-stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-stat-value.followers { color: var(--accent-pink); }
+        .header-stat-value.subs { color: var(--accent-purple); }
+        .header-stat-value.donations { color: var(--accent-gold); }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-btn {
+            padding: 10px 16px;
+            background: var(--bg-darker);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-btn:hover {
+            border-color: var(--kick-green);
+            color: var(--kick-green);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Video Player */
+        .video-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            position: relative;
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #111 0%, #0a0a0a 100%);
+            color: var(--text-secondary);
+        }
+
+        .video-placeholder-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Alert Overlay */
+        .alert-overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 550px;
+            background: var(--bg-card);
+            border: 3px solid var(--kick-green);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 5000;
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.8);
+        }
+
+        .alert-overlay.active {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        .alert-overlay::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            background: linear-gradient(45deg, var(--kick-green), transparent, var(--kick-green));
+            border-radius: 22px;
+            z-index: -1;
+            animation: borderGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .alert-type-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--kick-green);
+            margin-bottom: 15px;
+        }
+
+        .alert-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            animation: iconBounce 0.6s ease-in-out infinite;
+        }
+
+        @keyframes iconBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .alert-username {
+            font-family: 'Russo One', sans-serif;
+            font-size: 38px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .alert-message {
+            font-size: 20px;
+            color: var(--text-secondary);
+        }
+
+        .alert-amount {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            color: var(--accent-gold);
+            margin-top: 15px;
+        }
+
+        .alert-overlay.follow { border-color: var(--accent-pink); }
+        .alert-overlay.follow::before { background: linear-gradient(45deg, var(--accent-pink), transparent, var(--accent-pink)); }
+        .alert-overlay.follow .alert-type-label { color: var(--accent-pink); }
+
+        .alert-overlay.subscription { border-color: var(--accent-purple); }
+        .alert-overlay.subscription::before { background: linear-gradient(45deg, var(--accent-purple), transparent, var(--accent-purple)); }
+        .alert-overlay.subscription .alert-type-label { color: var(--accent-purple); }
+
+        .alert-overlay.donation { border-color: var(--accent-gold); }
+        .alert-overlay.donation::before { background: linear-gradient(45deg, var(--accent-gold), transparent, var(--accent-gold)); }
+        .alert-overlay.donation .alert-type-label { color: var(--accent-gold); }
+
+        /* Right Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Chat Container */
+        .chat-container {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 400px;
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            background: linear-gradient(90deg, rgba(83, 252, 24, 0.1), transparent);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            color: var(--kick-green);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-iframe-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .chat-iframe-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        /* Events Panel */
+        .events-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            max-height: 300px;
+        }
+
+        .events-header {
+            padding: 15px 20px;
+            background: linear-gradient(90deg, rgba(168, 85, 247, 0.1), transparent);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .events-header-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            color: var(--accent-purple);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .events-list {
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .events-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .events-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .events-list::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+
+        .event-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            animation: eventSlideIn 0.3s ease-out;
+        }
+
+        @keyframes eventSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .event-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .event-icon.follow { background: rgba(236, 72, 153, 0.15); }
+        .event-icon.subscription { background: rgba(168, 85, 247, 0.15); }
+        .event-icon.donation { background: rgba(255, 215, 0, 0.15); }
+
+        .event-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .event-username {
+            font-family: 'Russo One', sans-serif;
+            font-size: 14px;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .event-detail {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .event-time {
+            font-size: 11px;
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+
+        /* Footer */
+        .footer {
+            grid-column: 1 / -1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .demo-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .demo-btn.follow { background: rgba(236, 72, 153, 0.2); color: var(--accent-pink); border: 1px solid var(--accent-pink); }
+        .demo-btn.sub { background: rgba(168, 85, 247, 0.2); color: var(--accent-purple); border: 1px solid var(--accent-purple); }
+        .demo-btn.donation { background: rgba(255, 215, 0, 0.2); color: var(--accent-gold); border: 1px solid var(--accent-gold); }
+
+        .demo-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .footer-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .sound-toggle {
+            padding: 10px 16px;
+            background: var(--bg-darker);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            border-color: var(--kick-green);
+            color: var(--kick-green);
+        }
+
+        .sound-toggle.active {
+            border-color: var(--kick-green);
+            color: var(--kick-green);
+        }
+
+        /* Particles */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4999;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: particleFall 3s ease-out forwards;
+        }
+
+        @keyframes particleFall {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(720deg) scale(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .dashboard.active {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto 1fr auto;
+            }
+
+            .sidebar {
+                flex-direction: row;
+            }
+
+            .chat-container {
+                min-height: 300px;
+            }
+
+            .events-panel {
+                max-height: 300px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                padding: 10px;
+                gap: 10px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header-stats {
+                justify-content: center;
+            }
+
+            .sidebar {
+                flex-direction: column;
+            }
+
+            .footer {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .footer-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .setup-container {
+                width: 90%;
+                padding: 30px;
+            }
+
+            .alert-overlay {
+                width: 90%;
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Setup Screen -->
+    <div class="setup-screen" id="setupScreen">
+        <div class="setup-container">
+            <div class="setup-logo">🎮</div>
+            <h1 class="setup-title">Kick Dashboard</h1>
+            <p class="setup-subtitle">Yayın, chat ve alertleri tek yerden takip edin</p>
+            
+            <div class="setup-input-group">
+                <label class="setup-label">Kick Kanal Adı</label>
+                <input 
+                    type="text" 
+                    class="setup-input" 
+                    id="channelInput" 
+                    placeholder="örn: xqc, trainwreckstv, adin"
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+                <p class="setup-hint">
+                    kick.com/<code>kanaladınız</code> URL'sindeki kanal adını girin
+                </p>
+            </div>
+
+            <button class="setup-btn" id="startBtn" disabled>
+                🚀 Dashboard'u Başlat
+            </button>
+
+            <div class="setup-security">
+                <div class="setup-security-title">
+                    🔒 GÜVENLİK BİLGİSİ
+                </div>
+                <p class="setup-security-text">
+                    Bu sayfa sadece Kick'in resmi embed sistemini kullanır. 
+                    Hiçbir şekilde giriş bilgisi, şifre veya API anahtarı istenmez. 
+                    Hesabınız tamamen güvende kalır.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <span class="header-logo">🎮</span>
+                <div class="header-info">
+                    <div class="header-channel" id="channelName">Kanal Adı</div>
+                    <div class="header-status">
+                        <span class="status-dot"></span>
+                        <span>Kick Dashboard Aktif</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-stats">
+                <div class="header-stat">
+                    <div class="header-stat-value followers" id="statFollowers">0</div>
+                    <div class="header-stat-label">Takipçi</div>
+                </div>
+                <div class="header-stat">
+                    <div class="header-stat-value subs" id="statSubs">0</div>
+                    <div class="header-stat-label">Abone</div>
+                </div>
+                <div class="header-stat">
+                    <div class="header-stat-value donations" id="statDonations">₺0</div>
+                    <div class="header-stat-label">Bağış</div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="header-btn" id="changeChannelBtn">
+                    🔄 Kanal Değiştir
+                </button>
+                <button class="header-btn" id="openKickBtn">
+                    🔗 Kick'te Aç
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="video-container" id="videoContainer">
+                <div class="video-placeholder">
+                    <div class="video-placeholder-icon">📺</div>
+                    <div>Yayın yükleniyor...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Chat -->
+            <div class="chat-container">
+                <div class="chat-header">
+                    <div class="chat-header-title">
+                        💬 Canlı Sohbet
+                    </div>
+                </div>
+                <div class="chat-iframe-container" id="chatContainer">
+                    <!-- Chat iframe will be inserted here -->
+                </div>
+            </div>
+
+            <!-- Events -->
+            <div class="events-panel">
+                <div class="events-header">
+                    <div class="events-header-title">
+                        📋 Son Etkinlikler
+                    </div>
+                </div>
+                <div class="events-list" id="eventsList">
+                    <div class="event-item" style="justify-content: center; color: var(--text-secondary);">
+                        Henüz etkinlik yok
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-controls">
+                <button class="demo-btn follow" onclick="simulateFollow()">
+                    ❤️ Takip Test
+                </button>
+                <button class="demo-btn sub" onclick="simulateSubscription()">
+                    ⭐ Abone Test
+                </button>
+                <button class="demo-btn donation" onclick="simulateDonation()">
+                    💎 Bağış Test
+                </button>
+            </div>
+
+            <div class="footer-info">
+                <button class="sound-toggle active" id="soundToggle">
+                    🔊 Ses Açık
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Alert Overlay -->
+    <div class="alert-overlay" id="alertOverlay">
+        <div class="alert-type-label" id="alertTypeLabel">YENİ TAKİPÇİ</div>
+        <div class="alert-icon" id="alertIcon">❤️</div>
+        <div class="alert-username" id="alertUsername">KullanıcıAdı</div>
+        <div class="alert-message" id="alertMessage">Takip etti!</div>
+        <div class="alert-amount" id="alertAmount" style="display: none;">₺100</div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles-container" id="particlesContainer"></div>
+
+    <script>
+        // State
+        let currentChannel = '';
+        let stats = { followers: 0, subs: 0, donations: 0 };
+        let alertQueue = [];
+        let isAlertActive = false;
+        let soundEnabled = true;
+        let hasEvents = false;
+
+        // Turkish usernames for demo
+        const demoUsernames = [
+            'AhmetGamer', 'MehmetYT', 'AyşeStreamer', 'FatihPro', 
+            'EmreKral', 'ZeynepLive', 'BurakOyuncu', 'ElifGaming',
+            'CanKick', 'DenizStream', 'SinemLive', 'OnurGamer'
+        ];
+
+        // Setup handlers
+        const channelInput = document.getElementById('channelInput');
+        const startBtn = document.getElementById('startBtn');
+        const setupScreen = document.getElementById('setupScreen');
+        const dashboard = document.getElementById('dashboard');
+
+        channelInput.addEventListener('input', () => {
+            startBtn.disabled = channelInput.value.trim().length === 0;
+        });
+
+        channelInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && channelInput.value.trim()) {
+                startDashboard();
+            }
+        });
+
+        startBtn.addEventListener('click', startDashboard);
+
+        document.getElementById('changeChannelBtn').addEventListener('click', () => {
+            setupScreen.classList.remove('hidden');
+            dashboard.classList.remove('active');
+            channelInput.value = '';
+            startBtn.disabled = true;
+        });
+
+        document.getElementById('openKickBtn').addEventListener('click', () => {
+            window.open('https://kick.com/' + currentChannel, '_blank');
+        });
+
+        function startDashboard() {
+            currentChannel = channelInput.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+            
+            if (!currentChannel) return;
+
+            // Update UI
+            document.getElementById('channelName').textContent = currentChannel;
+            
+            // Load video embed
+            const videoContainer = document.getElementById('videoContainer');
+            videoContainer.innerHTML = `
+                <iframe 
+                    src="https://player.kick.com/${currentChannel}"
+                    allowfullscreen
+                    allow="autoplay; fullscreen"
+                ></iframe>
+            `;
+
+            // Load chat embed
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.innerHTML = `
+                <iframe 
+                    src="https://kick.com/${currentChannel}/chatroom"
+                ></iframe>
+            `;
+
+            // Switch screens
+            setupScreen.classList.add('hidden');
+            dashboard.classList.add('active');
+
+            // Save to localStorage for convenience
+            localStorage.setItem('kickDashboardChannel', currentChannel);
+        }
+
+        // Check for saved channel
+        const savedChannel = localStorage.getItem('kickDashboardChannel');
+        if (savedChannel) {
+            channelInput.value = savedChannel;
+            startBtn.disabled = false;
+        }
+
+        // Sound toggle
+        document.getElementById('soundToggle').addEventListener('click', function() {
+            soundEnabled = !soundEnabled;
+            this.innerHTML = soundEnabled ? '🔊 Ses Açık' : '🔇 Ses Kapalı';
+            this.classList.toggle('active', soundEnabled);
+        });
+
+        // Play notification sound
+        function playSound(type) {
+            if (!soundEnabled) return;
+            
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                const frequencies = {
+                    follow: [523, 659, 784],
+                    subscription: [392, 523, 659, 784],
+                    donation: [523, 659, 784, 1047]
+                };
+                
+                const freqs = frequencies[type] || frequencies.follow;
+                freqs.forEach((freq, i) => {
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.1);
+                });
+                
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+                
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.5);
+            } catch (e) {
+                console.log('Audio not available');
+            }
+        }
+
+        // Create particles
+        function createParticles(color, count = 30) {
+            const container = document.getElementById('particlesContainer');
+            
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.top = '-20px';
+                particle.style.width = (5 + Math.random() * 10) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.backgroundColor = color;
+                particle.style.animationDelay = Math.random() * 0.5 + 's';
+                particle.style.animationDuration = (2 + Math.random() * 2) + 's';
+                
+                container.appendChild(particle);
+                setTimeout(() => particle.remove(), 4000);
+            }
+        }
+
+        // Show alert
+        function showAlert(type, username, amount = null) {
+            const overlay = document.getElementById('alertOverlay');
+            const typeLabel = document.getElementById('alertTypeLabel');
+            const icon = document.getElementById('alertIcon');
+            const usernameEl = document.getElementById('alertUsername');
+            const message = document.getElementById('alertMessage');
+            const amountEl = document.getElementById('alertAmount');
+            
+            overlay.className = 'alert-overlay ' + type;
+            
+            const config = {
+                follow: { label: 'YENİ TAKİPÇİ', icon: '❤️', msg: 'Takip etti!', color: '#ec4899' },
+                subscription: { label: 'YENİ ABONE', icon: '⭐', msg: 'Abone oldu!', color: '#a855f7' },
+                donation: { label: 'BAĞIŞ', icon: '💎', msg: 'Bağış yaptı!', color: '#ffd700' }
+            };
+            
+            const c = config[type];
+            typeLabel.textContent = c.label;
+            icon.textContent = c.icon;
+            usernameEl.textContent = username;
+            message.textContent = c.msg;
+            
+            if (amount) {
+                amountEl.textContent = '₺' + amount;
+                amountEl.style.display = 'block';
+            } else {
+                amountEl.style.display = 'none';
+            }
+            
+            overlay.classList.add('active');
+            isAlertActive = true;
+            
+            createParticles(c.color, type === 'donation' ? 50 : 30);
+            playSound(type);
+            
+            setTimeout(() => {
+                overlay.classList.remove('active');
+                isAlertActive = false;
+                
+                setTimeout(() => {
+                    if (alertQueue.length > 0) {
+                        const next = alertQueue.shift();
+                        showAlert(next.type, next.username, next.amount);
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        // Queue alert
+        function queueAlert(type, username, amount = null) {
+            if (isAlertActive) {
+                alertQueue.push({ type, username, amount });
+            } else {
+                showAlert(type, username, amount);
+            }
+        }
+
+        // Add event to list
+        function addEvent(type, username, detail) {
+            const list = document.getElementById('eventsList');
+            const time = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            
+            if (!hasEvents) {
+                list.innerHTML = '';
+                hasEvents = true;
+            }
+            
+            const icons = { follow: '❤️', subscription: '⭐', donation: '💎' };
+            
+            const html = `
+                <div class="event-item">
+                    <div class="event-icon ${type}">${icons[type]}</div>
+                    <div class="event-info">
+                        <div class="event-username">${username}</div>
+                        <div class="event-detail">${detail}</div>
+                    </div>
+                    <div class="event-time">${time}</div>
+                </div>
+            `;
+            
+            list.insertAdjacentHTML('afterbegin', html);
+            
+            while (list.children.length > 15) {
+                list.removeChild(list.lastChild);
+            }
+        }
+
+        // Update stats display
+        function updateStats() {
+            document.getElementById('statFollowers').textContent = stats.followers.toLocaleString('tr-TR');
+            document.getElementById('statSubs').textContent = stats.subs.toLocaleString('tr-TR');
+            document.getElementById('statDonations').textContent = '₺' + stats.donations.toLocaleString('tr-TR');
+        }
+
+        // Demo functions
+        function getRandomUsername() {
+            return demoUsernames[Math.floor(Math.random() * demoUsernames.length)];
+        }
+
+        function simulateFollow() {
+            const username = getRandomUsername();
+            stats.followers++;
+            updateStats();
+            queueAlert('follow', username);
+            addEvent('follow', username, 'Takip etti');
+        }
+
+        function simulateSubscription() {
+            const username = getRandomUsername();
+            stats.subs++;
+            updateStats();
+            queueAlert('subscription', username);
+            addEvent('subscription', username, 'Abone oldu');
+        }
+
+        function simulateDonation() {
+            const username = getRandomUsername();
+            const amounts = [5, 10, 20, 50, 100, 200];
+            const amount = amounts[Math.floor(Math.random() * amounts.length)];
+            stats.donations += amount;
+            updateStats();
+            queueAlert('donation', username, amount);
+            addEvent('donation', username, '₺' + amount + ' bağış yaptı');
+        }
+
+        // Initialize
+        updateStats();
+    </script>
+</body>
+</html>
